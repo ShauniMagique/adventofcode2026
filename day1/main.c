@@ -1,6 +1,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 int ati(char *s){
 	int dst = 0;
@@ -43,45 +44,70 @@ int mallocerror(int **table, int index){
 	return 3;
 }
 
-unsigned long resultator(int **table, int index){
-	int a = 0;
-	int b = 1;
-	int c = 2;
+unsigned long resultator(int **table, int index, int mode){
+	int a = 0, b = 0, c = 0;
 	int i = 0;
 
 	while(i < index){
-		if(table[a][1] < table[i][1])
-			a = i;
+		if(mode == 1){
+			if(table[a][1] > table[i][1])
+				a = i;
+		}
+		else{
+			if(table[a][1] < table[i][1])
+				a = i;
+		}
 		i++;
-	}
+	}	
 	i = 0;
 	while(i < index){
-		if(i == a && i < index - 1)
+		if(i == a && i < index){
 			i++;
-		if(table[b][1] < table[i][1])
-			b = i;
+			continue;
+		}
+		if(mode == 1){
+			if(table[b][1] > table[i][1])
+				b = i;
+		}
+		else{
+			if(table[b][1] < table[i][1])
+				b = i;
+		}
 		i++;
-	}
+	}	
 	i = 0;
 	while(i < index){
-		if((i == a || i == b) && i < index - 1)
+		if((i == a || i == b) && i < index){
 			i++;
-		if(table[c][1] < table[i][1])
-			c = i;
+			continue;
+		}
+		if(mode == 1){
+			if(table[c][1] > table[i][1])
+				c = i;
+		}
+		else{
+			if(table[c][1] < table[i][1])
+				c = i;
+		}
 		i++;
 	}
+
 	a = table[a][0];
 	b = table[b][0];
-	c = table[c][0];
+	c = table[c][0];	
 	return a * b * c;
 }
 
 int main(int argc, char **argv){
 	// check for number of args
-	if(argc != 2){
-	printf("Usage: %s <file>\n", argv[0]);
+	if(argc != 3){
+		printf("Usage: %s <file> <mode>\n", argv[0]);
 		return 1;
 	}
+
+	int mode = 0;
+	if(strcmp(argv[2], "bottom") == 0)
+		mode = 1;
 	
 	// open file
 	FILE *fp = fopen(argv[1], "r");
@@ -126,7 +152,8 @@ int main(int argc, char **argv){
 	fclose(fp);
 
 	// parse what is the three biggers numbers
-	printf("Result is: %lu\n", resultator(table, newdigits));
+	unsigned long result = resultator(table, newdigits, mode);
+	printf("Result is: %lu\n", result);
 	freeall(table, newdigits - 1);
 	return 0;
 }

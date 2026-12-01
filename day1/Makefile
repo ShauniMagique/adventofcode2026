@@ -1,4 +1,4 @@
-NAME	= puzzle1
+NAME	= day1
 
 CC		= gcc-16
 CFLAGS	= -Wall -Wextra -Werror
